@@ -7,3 +7,4 @@ output/
 .pytest_cache/
 input_videos/
 .claude/settings.local.json
+ai-producer-plugin/
