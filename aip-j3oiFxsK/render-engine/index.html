@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <style>
+
+      :root { --color-bg: #000000; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--color-bg); }
+      #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--color-bg); }
+      #stage > video,
+      #stage > .visual-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #coldopen-backdrop { position: absolute; inset: 0; z-index: 0; background: #0a0a0b; pointer-events: none; }
+      #speaker { z-index: 1;
+                  filter: blur(var(--speaker-blur, 0px)) saturate(var(--speaker-saturate, 1)) sepia(var(--speaker-sepia, 0)); }
+      #seethrough-veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; backdrop-filter: blur(var(--seethrough-blur,0px)); -webkit-backdrop-filter: blur(var(--seethrough-blur,0px)); background: radial-gradient(ellipse 135% 115% at 50% 50%, rgba(0,0,0, calc(var(--seethrough-dim,0) * 0.60)) 32%, rgba(0,0,0, var(--seethrough-dim,0)) 100%); }
+      #stage > video { z-index: 5; }
+      #stage > video[data-track-index="0"] { z-index: 1; object-fit: contain; }
+      #stage > .visual-host { z-index: 10; }
+      #stage > .visual-host[data-composition-id^="captions"],
+      #stage > .visual-host#narrator-captions,
+      #stage > .visual-host[data-caption-host] { z-index: 50; }
+      #stage > .visual-host[data-aip-effect] { z-index: auto; }
+      #narrator-captions { z-index: 50; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"
+         data-composition-id="finecut-root"
+         data-start="0"
+         data-duration="20.287"
+         data-width="1080"
+         data-height="1920">
+
+      <!-- Cold-open floor (z0): a dark ground BEHIND the speaker so an opacity-
+           fade opener (spin-zoom / focus-hunt) dissolves in from near-black, not
+           the light --color-bg stage backdrop, which on a light palette reads as
+           an opening white flash (AIP-767). Only visible while the speaker is mid-
+           fade; the opaque speaker covers it the rest of the time. -->
+      <div id="coldopen-backdrop" aria-hidden="true"></div>
+
+      <!-- Track 0: Speaker. One video element for an un-cut source; N
+           source-anchored clips (data-media-start) for a cut, mirroring gateway
+           explodeSpeaker. muted + data-volume="0" together close the
+           source-audio-leak path (audio-invariants.md §3). -->
+      <video id="speaker" class="clip speaker-clip" data-hf-id="clip-0" data-start="0.000" data-media-start="0.000" data-duration="3.000" data-orig-duration="3.000" data-track-index="0" src="public/source.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-1" class="clip speaker-clip" data-hf-id="clip-1" data-start="3.000" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="0" src="public/sources/src_dd0e979b520a.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-2" class="clip speaker-clip" data-hf-id="clip-2" data-start="5.500" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="0" src="public/sources/src_e2e67a650794.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-3" class="clip speaker-clip" data-hf-id="clip-3" data-start="8.000" data-media-start="0.000" data-duration="2.987" data-orig-duration="2.987" data-track-index="0" src="public/sources/src_c62b834fabf3.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-4" class="clip speaker-clip" data-hf-id="clip-4" data-start="10.987" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="0" src="public/sources/src_91514f5c2bdb.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-5" class="clip speaker-clip" data-hf-id="clip-5" data-start="13.487" data-media-start="0.000" data-duration="3.800" data-orig-duration="3.800" data-track-index="0" src="public/sources/src_c27385bfc89c.mp4" preload="none" muted playsinline data-volume="0"></video>
+      <video id="speaker-clip-6" class="clip speaker-clip" data-hf-id="clip-6" data-start="17.287" data-media-start="0.000" data-duration="3.000" data-orig-duration="3.000" data-track-index="0" src="public/sources/src_2c1eddba1aa1.mp4" preload="none" muted playsinline data-volume="0"></video>
+
+      <!-- See-through blur veil (z2): blurred-soft ramps body vars --seethrough-blur (blur)
+           + --seethrough-dim (neutral-black vignette dim, so white overlay copy reads over a
+           bright speaker); idle = blur(0) + no dim (both vars default off). -->
+      <div id="seethrough-veil" aria-hidden="true"></div>
+      <!-- Track 2: Speaker audio — one element for an un-cut source, or N
+           source-anchored clips paired to the video lane by data-hf-id. -->
+      <audio id="speaker-audio" class="clip speaker-clip" data-hf-id="clip-0" data-start="0.000" data-media-start="0.000" data-duration="3.000" data-orig-duration="3.000" data-track-index="2" src="public/source.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-1" class="clip speaker-clip" data-hf-id="clip-1" data-start="3.000" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="2" src="public/sources/src_dd0e979b520a.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-2" class="clip speaker-clip" data-hf-id="clip-2" data-start="5.500" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="2" src="public/sources/src_e2e67a650794.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-3" class="clip speaker-clip" data-hf-id="clip-3" data-start="8.000" data-media-start="0.000" data-duration="2.987" data-orig-duration="2.987" data-track-index="2" src="public/sources/src_c62b834fabf3.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-4" class="clip speaker-clip" data-hf-id="clip-4" data-start="10.987" data-media-start="0.000" data-duration="2.500" data-orig-duration="2.500" data-track-index="2" src="public/sources/src_91514f5c2bdb.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-5" class="clip speaker-clip" data-hf-id="clip-5" data-start="13.487" data-media-start="0.000" data-duration="3.800" data-orig-duration="3.800" data-track-index="2" src="public/sources/src_c27385bfc89c.mp3" preload="none" data-volume="1"></audio>
+      <audio id="speaker-audio-clip-6" class="clip speaker-clip" data-hf-id="clip-6" data-start="17.287" data-media-start="0.000" data-duration="3.000" data-orig-duration="3.000" data-track-index="2" src="public/sources/src_2c1eddba1aa1.mp3" preload="none" data-volume="1"></audio>
+
+      <!-- Track 3: Visual moment overlays — deterministic, scaffold-generated
+           from the manifest (pure projection; the assembly agent only validates). -->
+
+    </div>
+
+    <script src="public/vendor/gsap.min.js"></script>
+    <script>
+      // Root timeline auto-nests sub-composition timelines; the only tweens it owns
+      // directly are the head dissolves built below.
+      window.__timelines = window.__timelines || {};
+      window.__timelines["finecut-root"] = gsap.timeline({ paused: true });
+
+      // Head dissolve — declared per element as `data-head-dissolve="<seconds>"`, realised
+      // here as one opacity ramp on the root timeline. Both playback paths seek this
+      // timeline (the preview every animation frame, the render at every captured frame),
+      // so the curve has ONE implementation rather than one per renderer — a per-path
+      // reimplementation is exactly how the preview and the export drifted apart before.
+      // An element that declares nothing is untouched: covers published before this
+      // carry their dissolve in the mp4 and must not be faded twice.
+      //
+      // Re-armable rather than built once, because a ramp is pinned to an ABSOLUTE
+      // root-timeline time: a live speaker trim/delete/reorder reprojects a cover to a new
+      // `data-start` without reloading this document, and a stale ramp would then fade at
+      // the old moment — leaving a cover moved earlier parked at 0.001 until it. The
+      // renderer reloads and arms once; the preview re-arms after every structural edit.
+      window.__armHeadDissolves = function () {
+        var tl = window.__timelines["finecut-root"];
+        var ramped = document.querySelectorAll("[data-head-dissolve]");
+        for (var i = 0; i < ramped.length; i++) {
+          var el = ramped[i];
+          // Clear this element's previous ramp before rebuilding it. Scoped to the
+          // timeline AND the element, so a re-arm never disturbs a sibling cover's
+          // ramp or a nested composition timeline. (`tl.fromTo` returns the TIMELINE,
+          // not the tween, so there is no handle to kill — killTweensOf is the seam.)
+          tl.killTweensOf(el);
+          var dur = parseFloat(el.getAttribute("data-head-dissolve"));
+          var at = parseFloat(el.getAttribute("data-start"));
+          if (!(dur > 0) || !isFinite(at)) continue;
+          // Ramp from 0.001 rather than 0, and for the same reason the preview parks a
+          // hidden cover there: a fully transparent <video> gets its decode throttled by
+          // Chrome, which lands a stale frame when it becomes visible. 0.001 is
+          // imperceptible and keeps the pipeline warm, and it matches the value the
+          // preview's out-of-window gate writes, so entering the window is continuous.
+          tl.fromTo(el, { opacity: 0.001 }, { opacity: 1, duration: dur, ease: "none" }, at);
+        }
+      };
+      window.__armHeadDissolves();
+
+      // Canvas moves: the same fold-safe hf-seek replay the export injects (_shift_replay), baked here so tools that
+      // render this index outside the export stages draw moves too. Its window flag keeps the two from both running.
+      (function () {
+  if (window.__aipShiftReplay) return;
+  window.__aipShiftReplay = true;
+  window.addEventListener("hf-seek", function () {
+    var els = document.querySelectorAll("[data-shift]");
+    var gsap = window.gsap;
+    for (var i = 0; i < els.length; i++) {
+      var p = (els[i].getAttribute("data-shift") || "").trim().split(/\s+/);
+      var x = parseFloat(p[0]);
+      if (!isFinite(x)) continue;
+      var y = p.length > 1 ? parseFloat(p[1]) : 0;
+      if (!isFinite(y)) y = 0;
+      if (gsap && typeof gsap.getProperty === "function") {
+        els[i].style.translate = "none";
+        gsap.getProperty(els[i], "x");
+      }
+      els[i].style.translate = x + "px " + y + "px";
+    }
+  });
+})();
+
+      window.__fitEngineVersion = "3612a1b09b1a";
+// ── data-text-fit engine runtime (AIP-872) ──────────────────────────
+      // Authoritative fitter for every [data-text-fit] element in every mounted
+      // composition. Clears any inline font-size a legacy per-comp helper set and
+      // re-fits from the CSS-declared size (so a floored inline pass can't
+      // double-floor, and an already-fitting line is a no-op in either run order),
+      // then wraps-at-floor for a multi-word line. Idempotent per element
+      // (data-text-fitted guard); runs on fonts.ready (so the headless validator
+      // measures the fitted geometry) and every hf-seek (render + late mounts).
+      (function fitTextEngine() {
+        // The smallest type this engine will ever paint. It is BOTH the hard floor the
+        // no-clip shrink stops at (below) and the yardstick for "this bound cannot be a
+        // real layout" (AIP-2295): a box too narrow for one legible glyph is a frame of
+        // an animation, not a box to fit text into.
+        var LEGIBLE_MIN_PX = 36;
+        function compRootOf(el) {
+          for (var n = el; n; n = n.parentElement) {
+            if (n.getAttribute && n.getAttribute("data-composition-id")) return n;
+          }
+          return document.documentElement;
+        }
+        function textRunWidth(el) {
+          var cs = getComputedStyle(el);
+          var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+          var prevW = el.style.width, prevMaxW = el.style.maxWidth;
+          el.style.width = "max-content";
+          el.style.maxWidth = "none";
+          var w = el.scrollWidth - padX;
+          el.style.width = prevW;
+          el.style.maxWidth = prevMaxW;
+          return w;
+        }
+        function innerWidthOf(par) {
+          var ps = getComputedStyle(par);
+          return par.clientWidth - (parseFloat(ps.paddingLeft) || 0) - (parseFloat(ps.paddingRight) || 0);
+        }
+        function parentInnerWidth(el) {
+          var par = el.parentElement;
+          return par ? innerWidthOf(par) : Infinity;
+        }
+        function widthIsTweened(node) {
+          if (typeof gsap === "undefined" || !gsap.getTweensOf) return false;
+          var tws = gsap.getTweensOf(node) || [];
+          for (var i = 0; i < tws.length; i++) {
+            var v = tws[i].vars || {};
+            if ("width" in v || "maxWidth" in v) return true;
+            if (v.css && ("width" in v.css || "maxWidth" in v.css)) return true;
+          }
+          return false;
+        }
+        function restInnerWidth(par, root) {
+          var saved = [], n, s;
+          for (n = par; n && n !== root; n = n.parentElement) {
+            s = n.style;
+            if (!s || (!s.width && !s.maxWidth) || !widthIsTweened(n)) continue;
+            saved.push([n, s.width, s.getPropertyPriority("width"), s.maxWidth, s.getPropertyPriority("max-width")]);
+            s.removeProperty("width");
+            s.removeProperty("max-width");
+          }
+          if (!saved.length) return -Infinity;
+          var w = innerWidthOf(par);
+          for (var i = 0; i < saved.length; i++) {
+            var r = saved[i];
+            if (r[1]) r[0].style.setProperty("width", r[1], r[2]);
+            if (r[3]) r[0].style.setProperty("max-width", r[3], r[4]);
+          }
+          return w;
+        }
+        function nowrapRowOf(el) {
+          var par = el.parentElement;
+          if (!par) return null;
+          var ps = getComputedStyle(par);
+          if (ps.display.indexOf("flex") < 0 || ps.flexWrap !== "nowrap") return null;
+          if (ps.flexDirection.indexOf("row") !== 0) return null;
+          var items = [];
+          for (var i = 0; i < par.children.length; i++) {
+            var c = par.children[i], cs = getComputedStyle(c);
+            if (cs.position === "absolute" || cs.position === "fixed" || cs.display === "none") continue;
+            items.push(c);
+          }
+          return items.length > 1 ? { par: par, ps: ps, items: items } : null;
+        }
+        function rowCaps(list) {
+          var caps = [], i, j;
+          for (i = 0; i < list.length; i++) caps.push(Infinity);
+          for (i = 0; i < list.length; i++) {
+            if (caps[i] !== Infinity) continue;
+            var row = nowrapRowOf(list[i]);
+            if (!row) continue;
+            var rp = (parseFloat(row.ps.paddingLeft) || 0) + (parseFloat(row.ps.paddingRight) || 0);
+            var gap = parseFloat(row.ps.columnGap);
+            if (!isFinite(gap)) gap = parseFloat(row.ps.gap) || 0;
+            var room = row.par.clientWidth - rp - gap * (row.items.length - 1);
+            var naturals = [], idx = [], total = 0;
+            for (j = 0; j < row.items.length; j++) {
+              var it = row.items[j], k = list.indexOf(it);
+              if (k < 0) {
+                room -= it.offsetWidth;
+                continue;
+              }
+              it.style.fontSize = "";
+              var w = textRunWidth(it);
+              naturals.push(w);
+              idx.push(k);
+              total += w;
+            }
+            if (!idx.length || total <= 0 || total <= room) continue;
+            var ratio = room / total;
+            for (j = 0; j < idx.length; j++) caps[idx[j]] = Math.max(1, naturals[j] * ratio);
+          }
+          return caps;
+        }
+        function fit(el, rowCap) {
+          var root = compRootOf(el);
+          var CW = parseFloat(root.getAttribute && root.getAttribute("data-width")) || 1080;
+          var CH = parseFloat(root.getAttribute && root.getAttribute("data-height")) || 1920;
+          var SAFE = CW > CH ? 240 : 160;
+          var SAFE_X_MIN = SAFE, SAFE_X_MAX = CW - SAFE;
+          el.style.fontSize = "";
+          var declared = parseFloat(getComputedStyle(el).fontSize);
+          if (!declared) return;
+          var MIN_SCALE = parseFloat(el.dataset.textFitMin || "0.6");
+          var BOUND = el.dataset.textFitBound || "both";
+          var maxW = Infinity;
+          var canvasLeft = 0;
+          for (var n = el; n && n !== root; n = n.offsetParent) canvasLeft += n.offsetLeft;
+          var halfW = el.offsetWidth / 2;
+          if (halfW > 0) {
+            var tx = 0, tr = getComputedStyle(el).transform;
+            if (tr && tr !== "none") { try { tx = new DOMMatrixReadOnly(tr).m41; } catch (e) { tx = 0; } }
+            if (Math.abs(tx + halfW) <= 2) canvasLeft -= halfW;
+          }
+          var boxSized = false, boxCap = Infinity;
+          if (el.scrollWidth <= el.clientWidth) {
+            var csf = getComputedStyle(el);
+            var padL = parseFloat(csf.paddingLeft) || 0;
+            var innerW = el.clientWidth - padL - (parseFloat(csf.paddingRight) || 0);
+            var runW = textRunWidth(el);
+            var isFlex = csf.display.indexOf("flex") >= 0;
+            var centered = isFlex ? csf.justifyContent === "center" : csf.textAlign === "center";
+            var hidesOverflow = runW > innerW + 1 && csf.whiteSpace === "nowrap";
+            if (runW > 0 && (runW < innerW - 1 || hidesOverflow)) {
+              boxSized = true;
+              if (centered) {
+                var center = canvasLeft + padL + innerW / 2;
+                boxCap = 2 * Math.min(center - SAFE_X_MIN, SAFE_X_MAX - center, center, CW - center);
+              } else if (hidesOverflow) {
+                canvasLeft += padL;
+              } else if (!isFlex && (csf.textAlign === "right" || csf.textAlign === "end")) {
+                canvasLeft += padL + (innerW - runW);
+              } else {
+                canvasLeft += padL;
+              }
+            }
+          }
+          function measureLine() {
+            if (!boxSized) return el.scrollWidth;
+            if (getComputedStyle(el).whiteSpace !== "nowrap") return el.scrollWidth;
+            return textRunWidth(el);
+          }
+          var parentCap = BOUND === "parent" || BOUND === "both" ? parentInnerWidth(el) : Infinity;
+          if (BOUND === "safe" || BOUND === "both") {
+            maxW = Math.min(maxW, SAFE_X_MAX - Math.max(canvasLeft, SAFE_X_MIN));
+          }
+          var marginRight = parseFloat(getComputedStyle(el).marginRight) || 0;
+          maxW = Math.min(maxW, CW - canvasLeft - marginRight);
+          maxW = Math.min(maxW, boxCap);
+          if (isFinite(rowCap)) maxW = Math.min(maxW, rowCap);
+          if (parentCap < LEGIBLE_MIN_PX && el.parentElement) {
+            var restCap = restInnerWidth(el.parentElement, root);
+            if (restCap > parentCap) parentCap = restCap;
+          }
+          maxW = Math.min(maxW, parentCap);
+          if (!isFinite(maxW) || maxW <= 0) return;
+          var scale = 1, measured = measureLine();
+          while (measured > maxW && scale > MIN_SCALE) {
+            scale = Math.max(MIN_SCALE, scale * (maxW / measured) - 0.01);
+            el.style.fontSize = (declared * scale).toFixed(2) + "px";
+            measured = measureLine();
+          }
+          if (measureLine() > maxW && /\s/.test((el.textContent || "").trim())
+              && getComputedStyle(el).whiteSpace === "nowrap") {
+            el.style.whiteSpace = "normal";
+            el.style.maxWidth = Math.floor(maxW) + "px";
+          }
+          var legibleScale = declared > 0 ? LEGIBLE_MIN_PX / declared : scale;
+          measured = measureLine();
+          for (var g = 0; measured > maxW && scale > legibleScale && g < 8; g++) {
+            scale = Math.max(legibleScale, scale * (maxW / measured) - 0.01);
+            el.style.fontSize = (declared * scale).toFixed(2) + "px";
+            measured = measureLine();
+          }
+          el.setAttribute("data-text-fit-result", measureLine() > maxW + 0.5 ? "floored" : "ok");
+          el.setAttribute("data-text-fitted", "1");
+        }
+        function run() {
+          var nodes = document.querySelectorAll("[data-text-fit]:not([data-text-fitted])");
+          var list = [], i;
+          for (i = 0; i < nodes.length; i++) list.push(nodes[i]);
+          var caps = rowCaps(list);
+          for (i = 0; i < list.length; i++) fit(list[i], caps[i]);
+        }
+        var fontsReady = false;
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { fontsReady = true; run(); });
+        } else {
+          fontsReady = true;
+        }
+        window.addEventListener("hf-seek", function () { if (fontsReady) run(); });
+      })();
+      window.__connectorEngineVersion = "b1f9c9351e94";
+// ── measured diagram-connector engine (AIP-1525) ────────────────────
+      (function connectorEngine() {
+        function chain(el, boxEl) {
+          var l = 0, t = 0;
+          for (var n = el; n && n !== boxEl; n = n.offsetParent) { l += n.offsetLeft; t += n.offsetTop; }
+          return { l: l, t: t, w: el.offsetWidth, h: el.offsetHeight };
+        }
+        function draw(box) {
+          var vertical = (box.getAttribute("data-diagram-axis") || "v") !== "h";
+          var gap = parseFloat(box.getAttribute("data-cgap")) || 150;
+          var nodes = box.querySelectorAll("[data-cnode]");
+          if (!nodes.length) return;
+          var tiers = {}, order = [];
+          for (var i = 0; i < nodes.length; i++) {
+            var t = parseInt(nodes[i].getAttribute("data-ctier") || "0", 10);
+            if (!tiers[t]) { tiers[t] = []; order.push(t); }
+            tiers[t].push(nodes[i]);
+          }
+          order.sort(function (a, b) { return a - b; });
+          var prevFar = null;
+          for (var oi = 0; oi < order.length; oi++) {
+            var tn = tiers[order[oi]], j, c;
+            if (prevFar !== null) {
+              for (j = 0; j < tn.length; j++) tn[j].style[vertical ? "top" : "left"] = (prevFar + gap) + "px";
+            }
+            var far = -Infinity;
+            for (j = 0; j < tn.length; j++) { c = chain(tn[j], box); far = Math.max(far, vertical ? c.t + c.h : c.l + c.w); }
+            prevFar = far;
+          }
+          var byId = {};
+          for (var k = 0; k < nodes.length; k++) byId[nodes[k].getAttribute("data-cnode")] = nodes[k];
+          var wires = box.querySelectorAll("[data-cwire]");
+          for (var wi = 0; wi < wires.length; wi++) {
+            var wire = wires[wi];
+            var from = byId[wire.getAttribute("data-cfrom")], to = byId[wire.getAttribute("data-cto")];
+            if (!from || !to) continue;
+            var fc = chain(from, box), tc = chain(to, box), d;
+            if (vertical) {
+              var fx = fc.l, fy = fc.t + fc.h, tx = tc.l, ty = tc.t, my = (fy + ty) / 2;
+              d = Math.abs(fx - tx) < 1
+                ? "M " + fx + " " + fy + " L " + tx + " " + ty
+                : "M " + fx + " " + fy + " L " + fx + " " + my + " L " + tx + " " + my + " L " + tx + " " + ty;
+            } else {
+              var fX = fc.l + fc.w, fY = fc.t, tX = tc.l, tY = tc.t, mx = (fX + tX) / 2;
+              d = Math.abs(fY - tY) < 1
+                ? "M " + fX + " " + fY + " L " + tX + " " + tY
+                : "M " + fX + " " + fY + " L " + mx + " " + fY + " L " + mx + " " + tY + " L " + tX + " " + tY;
+            }
+            wire.setAttribute("d", d);
+          }
+        }
+        function run() {
+          var boxes = document.querySelectorAll("[data-diagram]");
+          for (var i = 0; i < boxes.length; i++) { try { draw(boxes[i]); } catch (e) {} }
+        }
+        var fontsReady = false;
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { fontsReady = true; run(); });
+        } else {
+          fontsReady = true;
+        }
+        window.addEventListener("hf-seek", function () { if (fontsReady) run(); });
+      })();
+
+      // Engagement zooms — scale moves on #speaker over footage-visible time
+      (function applyEngagementZooms() {
+        const ZOOMS = [];
+        if (!ZOOMS.length) return;
+        const root = window.__timelines["finecut-root"];
+        const speaker = document.getElementById("speaker");
+        if (!root || !speaker) return;
+        const FACE_ORIGIN = "50% 50%";
+        const ZIO_PRESETS = {
+          slow:   { scale: 1.40, duration: 1.0,  easeIn: "power2.inOut", easeOut: "power2.inOut" },
+          normal: { scale: 1.18, duration: 0.5,  easeIn: "power2.inOut", easeOut: "power2.inOut" },
+          fast:   { scale: 1.40, duration: 0.35, easeIn: "power3.in",    easeOut: "power3.out"   },
+        };
+        const KW_PRESETS = {
+          light:  { scale: 1.08, dur: 0.38, peak: 0.38 },
+          medium: { scale: 1.15, dur: 0.50, peak: 0.36 },
+          heavy:  { scale: 1.25, dur: 0.65, peak: 0.35 },
+        };
+        const PUNCH_PRESETS = {
+          hard: { scale: 1.15, snap: 0.067, easeIn: "power4.in", easeOut: "power4.out" },
+          firm: { scale: 1.10, snap: 0.10,  easeIn: "power4.in", easeOut: "power4.out" },
+        };
+        const JUMPCUT_PRESETS = {
+          tight:  { scale: 1.20, snap: 0.067, easeIn: "power4.in", easeOut: "power4.out" },
+          medium: { scale: 1.15, snap: 0.10,  easeIn: "power4.in", easeOut: "power4.out" },
+        };
+        gsap.set(speaker, { transformOrigin: "50% 50%" });
+        const num = (v, fallback) =>
+          v != null && Number.isFinite(Number(v)) ? Number(v) : fallback;
+        let zoomItems = [];
+        const arm = (nextZooms) => {
+          if (Array.isArray(nextZooms)) {
+            ZOOMS.splice(0, ZOOMS.length);
+            nextZooms.forEach((z) => ZOOMS.push(z));
+          }
+          const rearm = zoomItems.length > 0;
+          if (rearm) {
+            zoomItems.forEach((tw) => {
+              root.remove(tw);
+              tw.kill();
+            });
+            zoomItems = [];
+            gsap.set(speaker, { scale: 1, transformOrigin: "50% 50%" });
+          }
+          const preexisting = new Set(root.getChildren(false, true, true));
+          ZOOMS.forEach((Z) => {
+          if (Z.mode === "step" && Z.peak != null && Z.leg != null) {
+            const leg = Number(Z.leg);
+            const snap = leg <= 0.12;
+            root.set(speaker, { transformOrigin: FACE_ORIGIN }, Z.anchor_t);
+            root.to(speaker,
+              { scale: Number(Z.peak), duration: leg, ease: snap ? "power4.in" : "power2.inOut" },
+              Z.anchor_t);
+          } else if (Z.mode === "release" && Z.leg != null) {
+            const leg = Number(Z.leg);
+            root.to(speaker,
+              { scale: 1, duration: leg, ease: leg <= 0.12 ? "power4.out" : "power2.inOut" },
+              Z.anchor_t);
+            root.set(speaker, { transformOrigin: "50% 50%" }, Z.anchor_t + leg);
+          } else if (Z.peak != null && Z.leg != null) {
+            const peak = Number(Z.peak), leg = Number(Z.leg);
+            const hold = Number(Z.hold) || 0;
+            const snap = leg <= 0.12;
+            root.set(speaker, { transformOrigin: FACE_ORIGIN }, Z.anchor_t);
+            root.fromTo(speaker, { scale: 1 },
+              { scale: peak, duration: leg, ease: snap ? "power4.in" : "power2.inOut" },
+              Z.anchor_t);
+            root.to(speaker,
+              { scale: 1, duration: leg, ease: snap ? "power4.out" : "power2.inOut" },
+              Z.anchor_t + leg + hold);
+            root.set(speaker, { transformOrigin: "50% 50%" }, Z.anchor_t + 2 * leg + hold);
+          } else if (Z.effect === "zoom-in-out") {
+            const p = ZIO_PRESETS[Z.preset] || ZIO_PRESETS.normal;
+            const hold = Number(Z.hold) || 0;
+            const scale = num(Z.scale, p.scale);
+            const dur = num(Z.duration, p.duration);
+            root.fromTo(speaker, { scale: 1 },
+              { scale: scale, duration: dur, ease: Z.ease_in || p.easeIn }, Z.anchor_t);
+            root.to(speaker, { scale: 1, duration: dur, ease: Z.ease_out || p.easeOut },
+              Z.anchor_t + dur + hold);
+          } else if (Z.effect === "keyword-highlight") {
+            const p = KW_PRESETS[Z.preset] || KW_PRESETS.medium;
+            const scale = num(Z.scale, p.scale);
+            const dur = num(Z.dur, p.dur);
+            root.to(speaker,
+              { scale: scale, duration: dur * p.peak, ease: "power1.out" }, Z.anchor_t);
+            root.to(speaker,
+              { scale: 1, duration: dur * (1 - p.peak), ease: "power1.inOut" },
+              Z.anchor_t + dur * p.peak);
+          } else if (Z.effect === "punch-in-hold") {
+            const p = PUNCH_PRESETS[Z.preset] || PUNCH_PRESETS.hard;
+            const hold = Number(Z.hold) || 0;
+            const scale = num(Z.scale, p.scale);
+            const snap = num(Z.snap, p.snap);
+            root.set(speaker, { transformOrigin: FACE_ORIGIN }, Z.anchor_t);
+            root.fromTo(speaker, { scale: 1 },
+              { scale: scale, duration: snap, ease: Z.ease_in || p.easeIn }, Z.anchor_t);
+            root.to(speaker, { scale: 1, duration: snap, ease: Z.ease_out || p.easeOut },
+              Z.anchor_t + snap + hold);
+            root.set(speaker, { transformOrigin: "50% 50%" }, Z.anchor_t + 2 * snap + hold);
+          } else if (Z.effect === "jump-cut-zoom") {
+            const p = JUMPCUT_PRESETS[Z.preset] || JUMPCUT_PRESETS.tight;
+            const hold = Number(Z.hold) || 0;
+            const scale = num(Z.scale, p.scale);
+            const snap = num(Z.snap, p.snap);
+            root.set(speaker, { transformOrigin: FACE_ORIGIN }, Z.anchor_t);
+            root.fromTo(speaker, { scale: 1 },
+              { scale: scale, duration: snap, ease: Z.ease_in || p.easeIn }, Z.anchor_t);
+            root.to(speaker, { scale: 1, duration: snap, ease: Z.ease_out || p.easeOut },
+              Z.anchor_t + snap + hold);
+            root.set(speaker, { transformOrigin: "50% 50%" }, Z.anchor_t + 2 * snap + hold);
+          }
+          });
+          zoomItems = root.getChildren(false, true, true).filter((tw) => !preexisting.has(tw));
+          if (rearm) {
+            const t = root.time();
+            root.seek(t + 0.001, false);
+            root.seek(t, false);
+          }
+        };
+        window.__applyEngagementZooms = arm;
+        arm();
+      })();
+      // Ambient drift filler
+      (function applyAmbientDrifts() {
+        const DRIFT_GAPS = [];
+        if (!DRIFT_GAPS.length) return;
+        const root = window.__timelines["finecut-root"];
+        const speaker = document.getElementById("speaker");
+        if (!root || !speaker) return;
+        const ORIGIN = "50% 50%";
+        const RATE = 0.016, CAP = 1.06;
+        const RAMP = (CAP - 1) / RATE;
+        DRIFT_GAPS.forEach(([start, end]) => {
+          const span = end - start;
+          if (span <= 0) return;
+          const leg = Math.min(RAMP, span);
+          const peak = 1 + RATE * leg;
+          root.set(speaker, { transformOrigin: ORIGIN, scale: 1 }, start);
+          root.to(speaker, { scale: peak, duration: leg, ease: "none" }, start);
+          root.set(speaker, { transformOrigin: "50% 50%", scale: 1 }, end);
+        });
+      })();
+    </script>
+  </body>
+</html>
