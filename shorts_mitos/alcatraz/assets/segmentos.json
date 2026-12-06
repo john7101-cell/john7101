@@ -1,0 +1,30 @@
+[
+ {
+  "escena": "l0",
+  "mood": "tenso",
+  "texto": "La noche del once de junio de mil novecientos sesenta y dos, tres presos desaparecieron de Alcatraz.",
+  "ini": 0.0,
+  "fin": 6.371
+ },
+ {
+  "escena": "l1",
+  "mood": "tenso",
+  "texto": "En sus camas dejaron cabezas falsas, hechas de papel maché y con pelo pegado. Desde lejos, parecían dormir.",
+  "ini": 6.671,
+  "fin": 13.416
+ },
+ {
+  "escena": "l2",
+  "mood": "tenso",
+  "texto": "Los guardias nunca encontraron sus cuerpos. Y hasta hoy, nadie puede confirmar qué pasó con ellos.",
+  "ini": 13.716,
+  "fin": 19.712
+ },
+ {
+  "escena": "l3",
+  "mood": "tenso",
+  "texto": "¿Crees que lo lograron? Escribe tu respuesta en los comentarios.",
+  "ini": 20.012,
+  "fin": 23.76
+ }
+]

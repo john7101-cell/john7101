@@ -8,7 +8,7 @@ GREEN = "#2bb673"
 ROOT = Path(__file__).parent
 W, H = 1080, 1920
 G = json.loads((ROOT / "guiones.json").read_text())
-DUR = {"llorona": 19.6, "cadejo": 23.76, "patasola": 23.44}
+DUR = {"llorona": 19.6, "cadejo": 23.76, "patasola": 23.44, "alcatraz": 23.76}
 JUL = dict(shirt="#f1faee", pants="#6c757d", hat="sombrero", mustache=True)
 DET = dict(shirt="#a47148", pants="#3d405b", hat="fedora")
 FIG = dict(shirt="#2a9d8f", pants="#264653")
@@ -81,6 +81,27 @@ def lamp(x, y):
 
 
 def scenes_for(sid):
+    if sid == "alcatraz":
+        return [
+            (sky("a1", "#05070f", "#0d1b2a") + stars() + moon(150, 640, 70)
+             + '<rect x="250" y="500" width="580" height="330" fill="#2b2d42" stroke="#000" stroke-width="8"/>'
+             + "".join(f'<rect x="{300 + c * 110}" y="{540 + r * 80}" width="60" height="46" fill="#ffd60a" opacity=".7"/>' for r in range(3) for c in range(4))
+             + '<path d="M120 830 L960 830 L1000 900 L80 900 Z" fill="#1b263b" stroke="#000" stroke-width="8"/>'
+             + big("t1", 540, 240, "ALCATRAZ", "huge", YEL) + big("t1b", 540, 380, "11 JUN 1962", "mid2", "#fff")),
+            (sky("a2", "#0b0f1a", "#1b263b") + '<rect x="150" y="480" width="780" height="420" fill="#343a40" stroke="#000" stroke-width="10"/>'
+             + '<rect x="190" y="760" width="240" height="60" fill="#6c757d" stroke="#000" stroke-width="6"/>'
+             + '<rect x="650" y="760" width="240" height="60" fill="#6c757d" stroke="#000" stroke-width="6"/>'
+             + '<g id="cab1"><circle cx="310" cy="700" r="62" fill="#f4d6c2" stroke="#000" stroke-width="7"/><path d="M256 680 Q310 620 364 680 Q330 640 310 650 Q270 650 256 680" fill="#3d2b1f"/></g>'
+             + '<g id="cab2"><circle cx="770" cy="700" r="62" fill="#f4d6c2" stroke="#000" stroke-width="7"/><path d="M716 680 Q770 620 824 680 Q790 640 770 650 Q730 650 716 680" fill="#3d2b1f"/></g>'
+             + big("t2", 540, 230, "CABEZAS FALSAS", "mid2", YEL) + big("t2b", 540, 370, "EN SUS CAMAS", "mid2", "#fff")),
+            (sky("a3", "#050a14", "#0b2540") + stars() + '<path d="M0 860 Q270 800 540 860 T1080 860 L1080 1920 L0 1920 Z" fill="#1d3557" stroke="#000" stroke-width="8"/>'
+             + '<g id="sw1"><circle cx="360" cy="760" r="34" fill="#f4d6c2" stroke="#000" stroke-width="6"/></g>'
+             + '<g id="sw2"><circle cx="560" cy="860" r="34" fill="#f4d6c2" stroke="#000" stroke-width="6"/></g>'
+             + '<g id="sw3"><circle cx="780" cy="940" r="34" fill="#f4d6c2" stroke="#000" stroke-width="6"/></g>'
+             + pill("pn", 540, 240, 900, "NUNCA LOS ENCONTRARON", RED, "tag")),
+            (sky("a4", "#14002e", "#3c096c") + stars() + big("t4", 540, 240, "¿LO LOGRARON?", "mid2", "#fff")
+             + rig("ad", 540, 920, 1.3, **DET)),
+        ]
     if sid == "llorona":
         return [
             ('<rect width="1080" height="1920" fill="#0b1026"/>' + stars() + moon(860, 300)
@@ -218,5 +239,5 @@ def build(sid):
 
 
 if __name__ == "__main__":
-    for sid in sys.argv[1:] or ["llorona", "cadejo", "patasola"]:
+    for sid in sys.argv[1:] or ["llorona", "cadejo", "patasola", "alcatraz"]:
         build(sid)
