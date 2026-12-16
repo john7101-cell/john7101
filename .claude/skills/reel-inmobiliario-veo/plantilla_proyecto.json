@@ -1,0 +1,23 @@
+{
+  "salida": "reel_final.mp4",
+  "resolucion": [1080, 1920],
+  "fps": 30,
+  "banner": {"linea1": "Sábado, 5 de diciembre", "titulo": "Open House", "horario": "2:00 – 4:00 PM"},
+  "inferior": {"direccion": "[DIRECCIÓN]", "ciudad": "[CIUDAD]", "precio": "[PRECIO]"},
+  "colores": {"fondo": "#1F2B45", "acento": "#D4AF6A"},
+  "voz": "voz.m4a",
+  "voz_inicio": 0,
+  "musica": "musica.mp3",
+  "musica_volumen": 0.3,
+  "subtitulos": "auto",
+  "idioma": "es",
+  "palabras_clave": ["casa", "mañana", "metros", "terraza", "contáctame"],
+  "altura_subtitulos": 0.52,
+  "duracion_transicion": 0.22,
+  "tomas": [
+    {"archivo": "tomas/01_hook_agente.mp4", "duracion": 5.5, "audio": true, "transicion": "spin"},
+    {"archivo": "tomas/02_dron_giro_casa.mp4", "duracion": 1.2, "transicion": "corte"},
+    {"archivo": "tomas/03_fachada.mp4", "duracion": 1.0},
+    {"archivo": "tomas/04_patio.mp4", "duracion": 1.0, "transicion": "whip"}
+  ]
+}
