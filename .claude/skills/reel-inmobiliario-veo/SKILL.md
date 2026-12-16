@@ -43,3 +43,9 @@ Esta habilidad reproduce un modelo de edición analizado de un reel real de 60 s
 - Si es una **propuesta** para un cliente, marca el video como demostración y avisa que las imágenes son generadas con IA (no deben publicarse como la propiedad real si no lo son).
 - Veo 3 genera clips de hasta 8 s: planea cada toma de 4–8 s y recorta en el montaje.
 - Prompts de Veo en inglés (mejor adherencia); los diálogos van entre comillas en el idioma del video.
+
+## 4. Versión creativa (más impacto que la referencia)
+`scripts/ejemplo_creativo/` tiene el montaje que se hizo con 5 clips de Veo y sirve de modelo para piezas premium:
+- `musica.py`: música original procedural a 120 BPM (vi-IV-I-V), con risers, whooshes e impactos en los cortes (`python3 musica.py salida.wav 6.0,13.5,21.5,29.5`). Corta las tomas en múltiplos de 0,5 s para que caigan en el beat.
+- `componer.py`: compositor por fotograma con banner animado con brillo, ficha que se revela con barrido (y se actualiza con un "pop" al decir el dato), subtítulos 3D palabra por palabra, contador animado de m², fichas con íconos de "lo que tienes cerca" en la toma de dron, rótulos numerados de cada espacio en el recorrido interior, transiciones spin/zoom/whip con destellos de luz y separación RGB, pulso de cámara al ritmo, grano y viñeta, y tarjeta final con CTA, botón pulsante y partículas doradas.
+- Si Veo pronuncia literalmente un marcador como "[ZONA]", corta esas palabras del audio (en tomas con el agente a cámara, disimula el salto con un punch-in de zoom).
