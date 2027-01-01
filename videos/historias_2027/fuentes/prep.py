@@ -37,7 +37,7 @@ Gx=f"min(max((t-{A}+0.3)/0.3,0),1)*min(max(({B}+0.3-t)/0.3,0),1)"
 EN=f"enable='between(t,{A:.2f},{B:.2f})'"
 segs=[(0,3.5,1.10),(A,B,1.35)]+[(x['a'],x['b'],1.16) for x in cards[1::2] if x['b']-x['a']>3 and not (x['a']<B and x['b']>A)]
 z="1.04+0.0005*t"+''.join(f"+if(between(t,{a:.2f},{b:.2f}),({p}-1)*min(min((t-{a:.2f})/0.5,1),min(({b:.2f}-t)/0.5,1)),0)" for a,b,p in segs)
-fc=(f"[0:v]select='{sel}',setpts=N/30/TB,fps=30,scale=w='trunc(720*({z})/2)*2':h='trunc(1280*({z})/2)*2':eval=frame:flags=bicubic,"
+fc=(f"[0:v]fps=30,select='{sel}',setpts=N/30/TB,scale=w='trunc(720*({z})/2)*2':h='trunc(1280*({z})/2)*2':eval=frame:flags=bicubic,"
  f"crop=720:1280:x='(iw-720)/2+4*sin(t*0.7)':y='(ih-1280)*0.03',eq=contrast=1.04:saturation=1.05,"
  f"eq=brightness=-0.07:gamma=0.78:saturation=0.9:contrast=1.08:{EN},colorbalance=rs=0.04:bs=-0.03:rh=0.03:bh=-0.05:{EN},"
  f"curves=all='0/0 0.3/0.2 0.7/0.58 1/0.9':{EN},vignette=angle=PI/3.2:{EN},noise=alls=6:allf=t:{EN},format=yuv420p[v];"
