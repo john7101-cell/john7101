@@ -228,3 +228,4 @@ Dialogue: 5,0:00:55.80,0:01:01.50,Small,,0,0,0,,{\an5\pos(360,250)\fry90\frx20\f
 Dialogue: 9,0:01:10.60,0:01:10.95,Box,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\alpha&H50&\t(0,350,\alpha&HFF&)}m 0 0 l 720 0 720 1280 0 1280{\p0}
 Dialogue: 5,0:01:10.80,0:01:16.30,Title,,0,0,0,,{\an5\pos(360,175)\fry90\t(0,400,\fry0)\t(500,900,\fscx112\fscy112)\t(900,1300,\fscx100\fscy100)\t(1300,1700,\fscx112\fscy112)\t(1700,2100,\fscx100\fscy100)\t(2100,2500,\fscx112\fscy112)\t(2500,2900,\fscx100\fscy100)}➜ INGRESA AL LINK
 Dialogue: 5,0:01:11.20,0:01:16.30,Small,,0,0,0,,{\an5\pos(360,250)\fad(300,0)}VENTA SOLIDARIA · MUJER DE FORTALEZA
+Dialogue: 9,0:00:31.60,0:00:31.95,Box,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\alpha&H50&\t(0,350,\alpha&HFF&)}m 0 0 l 720 0 720 1280 0 1280{\p0}
