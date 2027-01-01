@@ -86,7 +86,7 @@ const Hearts: React.FC<{dur: number}> = ({dur}) => {
 
 const Flip2027: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame(); const {fps} = useVideoConfig();
-  const flip = spring({frame: f - 75, fps, config: {damping: 12}});
+  const flip = spring({frame: f - 45, fps, config: {damping: 12}});
   return (<Card3D dur={dur} title={<span style={{display: 'inline-block', transform: `rotateX(${flip*360}deg)`}}>
     {flip < 0.5 ? 'ADIÓS 2026' : <span style={{color: GOLD}}>HOLA 2027 ✦</span>}</span>} sub="cerramos con propósito"/>);
 };
@@ -135,14 +135,15 @@ export const Main: React.FC = () => {
     {/* top progress bar */}
     <div style={{position: 'absolute', top: 0, left: 0, height: 6, width: `${(f / durationInFrames) * 100}%`, background: `linear-gradient(90deg, ${ROSE}, ${GOLD})`}}/>
     {S(0, 0.4, () => <Flash/>)}
-    {S(0.3, 5.0, (d) => <Card3D dur={d} title="VENTA SOLIDARIA" sub="Mujer de Fortaleza sin Fronteras"/>)}
     {S(12.0, 15.6, (d) => <Card3D dur={d} size={46} title={<>SABIAS · SEGURAS · <span style={{color: GOLD}}>LIBRES</span></>}/>)}
     {S(25.2, 25.6, () => <Flash/>)}
     {S(25.2, 34.3, (d) => <Hearts dur={d}/>)}
     {S(25.3, 29.6, (d) => <Card3D dur={d} size={52} title={<span style={{color: GOLD}}>SIN EMBARGO…</span>} sub="no toqué algunos corazones"/>)}
     {S(29.6, 34.3, (d) => <Card3D dur={d} size={40} title="MUJERES QUE NO PUEDEN PAGAR UN PROCESO TERAPÉUTICO"/>)}
     {S(34.3, 34.7, () => <Flash/>)}
-    {S(34.7, 44.9, (d) => <Flip2027 dur={d}/>)}
+    {S(34.7, 39.0, (d) => <Flip2027 dur={d}/>)}
+    {S(39.0, 39.4, () => <Flash/>)}
+    {S(39.1, 49.9, (d) => <Card3D dur={d} title="VENTA SOLIDARIA" sub="Mujer de Fortaleza sin Fronteras"/>)}
     {S(50.0, 50.4, () => <Flash/>)}
     {S(50.0, 56.0, (d) => <Price dur={d}/>)}
     {S(56.0, 60.1, (d) => <Card3D dur={d} size={42} title="MATERIALES + HERRAMIENTAS" sub="para cada una de ellas"/>)}
